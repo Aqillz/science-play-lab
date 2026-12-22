@@ -147,9 +147,10 @@ details { border-top: 1px solid var(--line); padding: 9px 0; }
 summary { cursor: pointer; font-weight: 650; color: var(--accent); }
 .retry-area { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
 .number-input, input[data-game-input=value] { display: block; border: 1px solid #a9bcb2; border-radius: 7px; padding: 10px 12px; max-width: 260px; width: 100%; margin: 6px 0 12px; }
-.game-panel > svg { width: 100%; max-height: 310px; background: var(--tint); border-radius: 8px; margin: 12px 0; }
+.game-panel > svg, .game-lock > svg { width: 100%; max-height: 310px; background: var(--tint); border-radius: 8px; margin: 12px 0; }
 .game-choices, .game-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 13px 0; }
 .game-panel input[type=range] { width: 100%; accent-color: var(--accent); }
+.game-lock { border: 0; margin: 0; padding: 0; min-width: 0; }
 .model-state { font-size: 14px; }
 .journey-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .journey { border: 1px solid var(--line); padding: 12px; border-radius: 8px; }

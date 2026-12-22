@@ -9,21 +9,21 @@ export const games = {
 export function newGame(id) {
   return { stage: 0, selected: '', placed: '', closed: false, prediction: '', tested: false, position: 250, value: '', feedback: '', complete: false };
 }
-const btn = (label, action, value = '', extra = '') => '<button class="btn '+extra+'" data-action="game" data-game-action="'+action+'" data-value="'+value+'">'+label+'</button>';
+const btn = (label, action, value = '', extra = '') => '<button class="btn '+extra+'" data-action="game" data-game-action="'+action+'" data-value="'+value+'"'+(['select','predict'].includes(action)?' aria-pressed="'+(extra==='selected')+'"':'')+'>'+label+'</button>';
 const choices = (list, selected, action) => '<div class="game-choices">'+list.map(([v,l]) => btn(l,action,v,selected===v?'selected':'outline')).join('')+'</div>';
 function circuitDiagram(s) {
   const on = s.tested && s.closed && ((s.stage === 0 && s.placed === 'wire') || (s.stage === 2 && s.placed === 'metal'));
   const bridge = s.stage===2 ? (s.placed==='metal'?'Metal clip':s.placed==='plastic'?'Plastic ruler':'Material gap') : (s.placed==='wire'?'Wire':s.stage===0 && s.placed?'Wrong part':'Gap');
   return `<svg viewBox="0 0 480 230" role="img" aria-label="Virtual circuit. Bulb ${on?'lit':'off'}, switch ${s.closed?'closed':'open'}, ${bridge}.">
-  <g fill="none" stroke="#493276" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none" stroke="#30665c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
   <path d="M85 110V45h100m65 0h145v65m0 40v45H85v-45"/>
   <path d="M185 45h10m45 0h10M195 45l45 ${s.closed?'0':'-22'}"/>
-  <rect x="65" y="110" width="40" height="40" rx="5" fill="#d8c9ff"/>
+  <rect x="65" y="110" width="40" height="40" rx="5" fill="#d7e8df"/>
   <path d="M75 130h10m-5-5v10m12-5h7" stroke-width="2"/>
-  <circle cx="395" cy="130" r="21" fill="${on?'#ffd178':'#e8e3f1'}"/>
+  <circle cx="395" cy="130" r="21" fill="${on?'#ffd178':'#e4eae5'}"/>
   <path d="m382 118 26 24m0-24-26 24" stroke-width="2"/>
-  ${s.placed==='wire' || s.placed==='metal' ? '<path d="M205 195h70" stroke="#258464" stroke-width="6"/>' : '<path d="M205 195h70" stroke="#b789a7" stroke-dasharray="5 7"/>'}
-  </g><g fill="#34245e" font-size="14" font-weight="600" text-anchor="middle">
+  ${s.placed==='wire' || s.placed==='metal' ? '<path d="M205 195h70" stroke="#258464" stroke-width="6"/>' : '<path d="M205 195h70" stroke="#82968c" stroke-dasharray="5 7"/>'}
+  </g><g fill="#233332" font-size="14" font-weight="600" text-anchor="middle">
   <text x="218" y="16">Switch</text><text x="85" y="102">Cell</text><text x="395" y="99">Bulb</text><text x="240" y="219">${bridge}</text></g>
   ${on?'<g stroke="#d9901b" stroke-width="3"><path d="M425 130h13m-18-19 9-9m-9 47 9 9"/></g>':''}</svg>`;
 }
@@ -32,11 +32,11 @@ function shadowDiagram(s) {
   return `<svg viewBox="0 0 480 225" role="img" aria-label="Model: object at position ${x}. Shadow height about ${Math.round(2*h)} model units.">
   <path d="M50 110 440 ${110-h}v${2*h}z" fill="#ffdfa0" opacity=".65"/>
   <g stroke="#d89736" stroke-width="2" stroke-dasharray="5 5"><path d="M50 110 440 ${110-h}M50 110 440 ${110+h}"/></g>
-  <path d="M20 98h20l10 12-10 12H20z" fill="#a592e0" stroke="#493276" stroke-width="3"/>
-  <rect x="${x-5}" y="85" width="10" height="50" rx="2" fill="#493276"/>
-  <path d="M440 26v168" stroke="#493276" stroke-width="5"/>
-  <path d="M440 ${110-h}v${2*h}" stroke="#7658bb" stroke-width="9"/>
-  <g fill="#34245e" font-size="13" text-anchor="middle" font-weight="600"><text x="32" y="82">Torch</text><text x="${x}" y="77">Object</text><text x="437" y="211">Screen</text></g></svg>`;
+  <path d="M20 98h20l10 12-10 12H20z" fill="#91b6a7" stroke="#30665c" stroke-width="3"/>
+  <rect x="${x-5}" y="85" width="10" height="50" rx="2" fill="#30665c"/>
+  <path d="M440 26v168" stroke="#30665c" stroke-width="5"/>
+  <path d="M440 ${110-h}v${2*h}" stroke="#17665b" stroke-width="9"/>
+  <g fill="#233332" font-size="13" text-anchor="middle" font-weight="600"><text x="32" y="82">Torch</text><text x="${x}" y="77">Object</text><text x="437" y="211">Screen</text></g></svg>`;
 }
 const journeys = [
   { a: [60, 12], b: [60, 15], correct: 'A', type: 'speed', value: 5, unit: 'm/s', work: 'A: 60 ÷ 12 = 5 m/s. B: 60 ÷ 15 = 4 m/s.' },
@@ -61,10 +61,14 @@ export function gameView(id,s) {
     if (s.stage===2) body += '<h3>Why does the object form a shadow?</h3>'+choices([['block','It blocks light'],['make','It makes light'],['bend','It makes the screen darker by itself']],s.prediction,'predict');
   } else {
     const j=journeys[s.stage];
-    body = '<p class="muted">Journey '+(s.stage+1)+' of '+journeys.length+'</p><div class="journey-grid">'+[j.a,j.b].map((a,i)=>'<div class="journey"><strong>Journey '+(i?'B':'A')+'</strong><div class="track"><span style="width:'+(a[0]/140*100)+'%"></span></div><p>'+a[0]+' m in '+a[1]+' s</p></div>').join('')+'</div>';
+    body = '<p class="muted">Journey '+(s.stage+1)+' of '+journeys.length+'</p>'+
+      (j.type==='speed' ? '<div class="journey-grid">'+[j.a,j.b].map((a,i)=>'<div class="journey"><strong>Journey '+(i?'B':'A')+'</strong><div class="track"><span style="width:'+(a[0]/140*100)+'%"></span></div><p>'+a[0]+' m in '+a[1]+' s</p></div>').join('')+'</div>' :
+      '<p class="model-state">'+(j.type==='distance'?'Speed 6 m/s · Time 20 s':'Distance 90 m · Speed 3 m/s')+'</p>');
     if (j.correct) body += '<h3>Which journey is faster?</h3>'+choices([['A','Journey A'],['B','Journey B'],['same','Same speed']],s.prediction,'predict');
-    body += '<label for="game-value">'+(j.type==='speed'?'Calculate '+(s.stage<2?'the faster speed':'A’s speed'):j.type==='distance'?'Find distance at 6 m/s for 20 s':'Find time for 90 m at 3 m/s')+' ('+j.unit+')</label><input id="game-value" type="text" inputmode="decimal" data-game-input="value" value="">';
+    const value=String(s.value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    body += '<label for="game-value">'+(j.type==='speed'?'Calculate '+(s.stage<2?'the faster speed':'A’s speed'):j.type==='distance'?'Find the distance':'Find the time')+' ('+j.unit+')</label><input id="game-value" type="text" inputmode="decimal" data-game-input="value" value="'+value+'">';
   }
+  if (s.tested) body='<fieldset class="game-lock" disabled>'+body+'</fieldset>';
   body += '<div class="game-row">'+(s.tested?btn('Next challenge','next','','primary'):btn('Test prediction','test','','primary'))+btn('Reset','reset','','outline')+'</div>';
   if(s.feedback) body += '<div class="notice" role="status">'+s.feedback+'</div>';
   return body;

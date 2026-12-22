@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.site-deploy/
+.site-deploy.tar.gz
+__pycache__/
+*.pyc
+.DS_Store

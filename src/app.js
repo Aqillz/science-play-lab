@@ -13,9 +13,10 @@ const attempts = {}, gameStates = {};
 const storage = deviceStorage();
 let progress = readProgress(storage), currentRoute = '', dialogAction = null;
 const app = document.querySelector('#app'), dialog = document.querySelector('#dialog');
+const livePath = document.querySelector('meta[name="science-play-live"]')?.content;
 const announce = message => { document.querySelector('#announcer').textContent = message; };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const link = (href,label,cls='btn primary',symbol='') => '<a class="'+cls+'" href="'+href+'">'+label+(symbol?icon(symbol):'')+'</a>';
+const link = (href,label,cls='btn primary',symbol='') => '<a class="'+cls+'" href="'+esc(href)+'">'+label+(symbol?icon(symbol):'')+'</a>';
 const button = (action,label,cls='btn outline',extra='') => '<button type="button" class="'+cls+'" data-action="'+action+'" '+extra+'>'+label+'</button>';
 const yearLink = n => '#/year/'+n;
 const unitLink = u => '#/unit/'+u.id;
@@ -24,10 +25,11 @@ const gameFor = u => Object.entries(games).find(([,g])=>g.year===u.year && g.uni
 const crumbs = items => '<nav class="crumbs" aria-label="Breadcrumb">'+items.map(([label,href])=>href?'<a href="'+href+'">'+label+'</a>':'<span aria-current="page">'+label+'</span>').join(icon('chevron',15))+'</nav>';
 const yearCrumb = n => [['Home','#/'],['Year '+n,yearLink(n)]];
 function shell(body,route) {
-  app.innerHTML = '<header class="site-header"><div class="header-inner"><a class="brand" href="#/" aria-label="Science Play Lab home"><span class="brand-mark">'+icon('flask',25)+'</span><span>Science Play Lab</span></a><nav aria-label="Main navigation"><a href="#/" aria-label="Home" class="nav-home '+(route==='/'?'active':'')+'">'+icon('home',19)+'<span>Home</span></a>'+button('help',icon('help',19)+'<span>How to play</span>','nav-button')+'</nav></div></header><main id="main" tabindex="-1">'+body+'</main><footer class="site-footer"><div><span class="footer-brand">'+icon('flask',18)+' Science Play Lab</span><span>Independent practice resource</span></div>'+button('reset-progress','Reset progress on this device','text-button')+'</footer>';
+  app.innerHTML = '<header class="site-header"><div class="header-inner"><a class="brand" href="#/" aria-label="Science Play Lab home"><span class="brand-mark">'+icon('flask',25)+'</span><span>Science Play Lab</span></a><nav aria-label="Main navigation"><a href="#/" aria-label="Home" class="nav-home '+(route==='/'?'active':'')+'">'+icon('home',19)+'<span>Home</span></a>'+(livePath?'<a class="nav-button" href="'+esc(livePath)+'">Live quizzes</a>':'')+button('help',icon('help',19)+'<span>How to play</span>','nav-button')+'</nav></div></header><main id="main" tabindex="-1">'+body+'</main><footer class="site-footer"><div><span class="footer-brand">'+icon('flask',18)+' Science Play Lab</span><span>Independent practice resource</span></div>'+button('reset-progress','Reset progress on this device','text-button')+'</footer>';
 }
 function home() {
   return `<section class="home-intro"><div><h1>Primary Science practice</h1><p>Practise Science by year and unit. Flag questions you’re unsure about, then review and try them again.</p></div><figure class="intro-figure">${circuitFigure()}<figcaption>A simple closed circuit</figcaption></figure></section>
+  ${livePath?'<section class="feature-banner"><div><h2>Live classroom quizzes</h2><p>Host a timed game, join with a PIN or set homework.</p></div>'+link(livePath,'Open live quizzes','btn primary','arrow')+'</section>':''}
   <section id="years" class="year-section"><div class="section-heading"><h2>Choose a year</h2></div>
   <div class="year-grid">${[2,4,6].map(n=>{const done=years[n].filter(u=>progress[u.id]).length;const count=years[n].reduce((sum,u)=>sum+u.questions.length,0);return `<a class="year-card" href="${yearLink(n)}"><div class="year-card-body"><h3>Year ${n}</h3><p>${years[n].length} units · ${count} questions</p>${done?'<p class="completion">'+done+' units completed</p>':''}<span class="year-card-link">View units ${icon('arrow',18)}</span></div></a>`;}).join('')}</div></section>
   <section class="practice-guide"><h2>How practice works</h2><ol><li><strong>Choose a unit</strong><span>Read the learning goal and start the quiz.</span></li><li><strong>Flag uncertainty</strong><span>Use “I’m not sure” on any question.</span></li><li><strong>Review and retry</strong><span>Read hints and explanations, then try again.</span></li></ol></section>`;

@@ -1,10 +1,15 @@
 # Science Play Lab
 
-Science Play Lab is a browser-based practice resource for primary Science students in Years 2, 4 and 6. It uses English for questions and explanations, with Bahasa Melayu unit titles to help teachers and parents find familiar topics.
+Science Play Lab offers English-language primary Science practice for Years 2, 4 and 6. Students can work through units independently or join a teacher-led live quiz. Bahasa Melayu unit titles help families and teachers find familiar topics.
 
-The project grew out of Danial Aqil’s Science tutoring. Students were encouraged to mark questions they were unsure about, discuss the ideas with an example and try again. The same routine is at the centre of the site.
+The project grew out of Danial Aqil’s Science tutoring. Students marked questions they were unsure about, discussed the ideas and tried again. The practice review follows that routine.
 
-**[Open Science Play Lab](https://aqillz.github.io/science-play-lab/)** · [Deployment workflow](https://github.com/Aqillz/science-play-lab/actions/workflows/pages.yml)
+## Open the project
+
+- [Science Play Lab on GitHub Pages](https://aqillz.github.io/science-play-lab/) hosts the independent practice site.
+- The live classroom service runs on a Node server. See the [deployment guide](docs/DEPLOYMENT.md) for hosting and connecting it to the Pages site.
+
+GitHub Pages serves static files. Live games, creator workspaces and homework require the server described below.
 
 ## What’s included
 
@@ -15,49 +20,53 @@ The project grew out of Danial Aqil’s Science tutoring. Students were encourag
 | Year 6 | 13 | 92 | Speed Track |
 | **Total** | **33** | **221** | **3 games** |
 
-The Year 6 Revision Challenge draws 14 questions from the Year 6 bank. Each question includes a hint and an explanation. The challenge is untimed and shows worked explanations after submission.
+The Year 6 Revision Challenge draws 14 questions from the Year 6 bank. Practice questions include hints and explanations.
 
-## Using the site
+The live service adds PIN-based rooms, synchronized questions, server-side scoring, leaderboards, a podium and downloadable reports. Teachers can host individual or team games, create quizzes, publish homework and optionally generate a draft with the OpenAI API. Players can earn powers, send reactions and retry a missed question during redemption.
 
-1. Choose a year, then a unit. The unit page introduces the learning goal and subtopics.
-2. Start the practice quiz. Use **I’m not sure** whenever a question needs another look. You can show a hint before checking an answer.
-3. Finish the quiz to see the first-attempt result and a review list. A correct answer that was flagged still appears in the list.
-4. Open the hint or explanation for a review question, then retry it. Retry feedback leaves the original result unchanged.
+## Run the full project
 
-Completed results are saved in the browser’s local storage when it is available. In-progress answers and game sessions last only until the page is reloaded. The footer includes a confirmed reset for saved progress and current sessions. The site has no accounts or forms for names or contact details.
+Install Node.js 24 and npm, then run these commands from the repository directory.
 
-## Run locally
+~~~sh
+npm ci
+npm start
+~~~
 
-For a quick preview, use Python 3 and a modern browser. From the project directory, run
+Open http://localhost:3000/ and select **Live quizzes**. For a quick classroom test, open the live page in two separate browser tabs. Host in one tab and join with the PIN in the other.
 
-```sh
+The server stores its SQLite database in data/lab.sqlite by default. Set CREATOR_ACCESS_KEY before exposing the service publicly. AI generation also requires OPENAI_API_KEY. The [live quiz guide](docs/LIVE-QUIZZES.md) explains creator keys, gameplay and privacy.
+
+## Run the static practice site
+
+For a static preview, use Python 3.
+
+~~~sh
 python -m http.server 8000
-```
+~~~
 
-Open http://localhost:8000/ . The app uses JavaScript modules, so serve it over HTTP.
+Open http://localhost:8000/. The static preview has no live server. To build and check the Pages artifact, run
 
-To run the tests and build the same files that GitHub Pages publishes, use Node.js 22 or later. The project has no package dependencies.
-
-```sh
+~~~sh
+npm ci
 npm test
 npm run build
 npm run check:build
 python -m http.server 8000 --directory dist
-```
-
-The last command serves the production build at http://localhost:8000/ .
+~~~
 
 ## Project guide
 
-| Guide | What you’ll find |
+| Guide | Contents |
 | --- | --- |
-| [Student and teacher guide](docs/USING-THE-SITE.md) | How to use quizzes, games and the review step in a lesson |
-| [Curriculum coverage](CURRICULUM.md) | Unit order, subtopics, question IDs and verification notes |
-| [Content guide](docs/CONTENT.md) | How to edit questions and keep their IDs stable |
-| [Development guide](docs/DEVELOPMENT.md) | How the app is organised and how to test changes |
-| [Deployment guide](docs/DEPLOYMENT.md) | How GitHub Pages is built, published and checked |
-| [Contributing](CONTRIBUTING.md) | A checklist for proposing and reviewing changes |
+| [Student and teacher guide](docs/USING-THE-SITE.md) | Independent practice, games and review |
+| [Live quiz guide](docs/LIVE-QUIZZES.md) | Hosting, joining, creator tools, homework and reports |
+| [Curriculum coverage](CURRICULUM.md) | Unit order, topics and verification notes |
+| [Content guide](docs/CONTENT.md) | Editing the practice question bank |
+| [Development guide](docs/DEVELOPMENT.md) | Architecture, tests and browser checks |
+| [Deployment guide](docs/DEPLOYMENT.md) | GitHub Pages, server hosting and configuration |
+| [Contributing](CONTRIBUTING.md) | Checklist for changes |
 
 ## Curriculum scope
 
-The unit map follows the supplied KSSR (Semakan 2017) outline. The questions and activities were written for this project. Science Play Lab is an independent practice resource and has no MOE endorsement or claim of exact assessment alignment. The [coverage notes](CURRICULUM.md#verification-notes) explain what has been checked and what still needs confirmation.
+The unit map follows the supplied KSSR (Semakan 2017) outline. Questions and activities were written for this project. Science Play Lab is an independent resource with no MOE endorsement. The [coverage notes](CURRICULUM.md#verification-notes) describe what has been checked and what needs confirmation.

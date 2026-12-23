@@ -8,7 +8,7 @@ const avatars = { Fox:'🦊', Owl:'🦉', Panda:'🐼', Otter:'🦦', Tiger:'�
 const powerNames = { double:'2× points', fifty:'50/50', freeze:'Time freeze', shield:'Streak saver' };
 const reactions = ['🔥','😱','🎉','👏','💡'];
 let creatorSecret = storeGet(localStorage, 'science-creator');
-let config = { aiEnabled:false, accessRequired:false }, quizzes = [], homework = [];
+let config = { aiEnabled:false, accessRequired:false, localPdf:false }, quizzes = [], homework = [];
 let draft = null, editingId = '', notes = '', room = null, roomSecret = '', roomPin = '';
 let socket = null, reconnect = null, reconnectDelay = 800, routeVersion = 0, offset = 0;
 let hwView = null, hwSecret = '', hwCode = '', hwInfo = null, refreshing = false;
@@ -458,6 +458,11 @@ document.addEventListener('click', async event => {
       if (!file || file.size > 5 * 1024 * 1024) throw new Error('Choose a PDF of at most 5 MB.');
       el.disabled = true;
       try {
+        if (config.localPdf) {
+          const { readPdf } = await import('/play/pdf-import.js');
+          notes = await readPdf(file); creatorPage(); message('PDF text imported into notes.');
+          return;
+        }
         const bytes = new Uint8Array(await file.arrayBuffer());
         let binary = ''; for (let k = 0; k < bytes.length; k += 8192) binary += String.fromCharCode(...bytes.subarray(k,k+8192));
         const r = await api('/api/creator/import-pdf','POST',{ base64:btoa(binary) },creatorSecret);

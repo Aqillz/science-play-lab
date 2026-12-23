@@ -54,6 +54,8 @@ The creator can download CSV and PDF reports from the published homework list. S
 
 Reports include nicknames, scores and question accuracy. Live reports also include tab-switch counts and redemption points. The browser reports when a player leaves the visible tab during a live question. A tab switch can happen for ordinary reasons and is not proof of cheating.
 
+Cloudflare’s PDF reports use a basic text font and may simplify characters outside the Latin alphabet. CSV reports preserve the original names and question text.
+
 The server stores creator credentials as hashes, along with quiz content, nicknames, answers, timing and results. Restrict access to the database and exported reports. Agree on a retention policy before using the service with students. The operator is responsible for deleting records and backups when they are no longer needed.
 
 The bundled Science bank is public and its answers are available in the repository and static practice files. For assessments that need private questions, create a custom quiz in a creator workspace. No browser-based quiz can prevent a student from receiving help elsewhere.

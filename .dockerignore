@@ -6,6 +6,11 @@ dist
 .site-deploy
 .site-deploy.tar.gz
 .env
+.dev.vars
+.dev.vars.*
+.cloudflare-teacher-key
+.wrangler
+cloud-assets
 *.sqlite*
 tests
 docs

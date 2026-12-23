@@ -8,3 +8,8 @@ __pycache__/
 data/
 .env
 *.sqlite*
+cloud-assets/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.cloudflare-teacher-key

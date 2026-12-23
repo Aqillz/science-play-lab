@@ -6,8 +6,8 @@ The project grew out of Danial Aqil’s Science tutoring. Students marked questi
 
 ## Open the project
 
-- [Science Play Lab on GitHub Pages](https://aqillz.github.io/science-play-lab/) hosts the independent practice site.
-- The live classroom service runs on a Node server. See the [deployment guide](docs/DEPLOYMENT.md) for hosting and connecting it to the Pages site.
+- [Open the full Science Play Lab](https://science-play-lab.aqillz.workers.dev/) on Cloudflare Workers.
+- [Science Play Lab on GitHub Pages](https://aqillz.github.io/science-play-lab/) hosts the independent practice site and links to the live service.
 
 GitHub Pages serves static files. Live games, creator workspaces and homework require the server described below.
 
@@ -35,7 +35,7 @@ npm start
 
 Open http://localhost:3000/ and select **Live quizzes**. For a quick classroom test, open the live page in two separate browser tabs. Host in one tab and join with the PIN in the other.
 
-The server stores its SQLite database in data/lab.sqlite by default. Set CREATOR_ACCESS_KEY before exposing the service publicly. AI generation also requires OPENAI_API_KEY. The [live quiz guide](docs/LIVE-QUIZZES.md) explains creator keys, gameplay and privacy.
+The local Node server stores its SQLite database in data/lab.sqlite by default. The public Cloudflare service uses SQLite-backed Durable Objects. Set CREATOR_ACCESS_KEY to enable teacher workspaces. AI generation also requires OPENAI_API_KEY and may incur API charges. The [live quiz guide](docs/LIVE-QUIZZES.md) explains creator keys, gameplay and privacy.
 
 ## Run the static practice site
 

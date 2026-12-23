@@ -13,11 +13,19 @@
     "check:build": "node scripts/check-static.js",
     "coverage": "node scripts/coverage.js",
     "start": "node server/index.js",
-    "start:static": "python -m http.server 8000"
+    "start:static": "python -m http.server 8000",
+    "build:cloud": "node scripts/build-cloud.js",
+    "dev:cloud": "npm run build:cloud && wrangler dev",
+    "deploy:cloud": "npm run build:cloud && wrangler deploy"
   },
   "dependencies": {
     "pdf-parse": "^2.4.5",
     "pdfkit": "^0.21.0",
     "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "pdfjs-dist": "^5.4.296",
+    "wrangler": "^4.177.0"
   }
 }

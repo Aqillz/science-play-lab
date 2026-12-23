@@ -27,6 +27,7 @@ For a static-only preview, run python -m http.server 8000. Hash routes and relat
 | server/homework.js | Timed individual attempts and homework reports |
 | server/creator.js | PDF extraction and optional OpenAI generation |
 | server/reports.js | CSV and PDF exports |
+| cloud/ | Cloudflare Worker, SQLite Durable Object and browser PDF import |
 | tests/ | Model, HTTP, WebSocket, PDF and homework tests |
 | scripts/ | Static build, checks and optional browser smoke test |
 
@@ -37,6 +38,16 @@ A room moves through LOBBY, QUESTION_ACTIVE, LEADERBOARD and PODIUM. The host ca
 The server retains question answers until the review phase. A player’s answer and deadline are validated on the server. Room snapshots and finalized responses are stored in SQLite. Custom quizzes are owned by a creator credential. Homework has its own attempt credential and deadline.
 
 The service is intended for one Node process and one persistent database file. Live state and subscriptions are held in memory. Running multiple replicas requires shared state, distributed coordination and a database migration.
+
+The Cloudflare deployment uses a SQLite-backed Durable Object for persistent state and hibernating WebSockets. It shares the game, quiz, homework and report models with the Node service. Its free-plan limits are described in the deployment guide.
+
+Build and run the Cloudflare emulator with
+
+~~~sh
+npm run dev:cloud
+~~~
+
+Set CREATOR_ACCESS_KEY in an ignored .dev.vars file for local teacher registration. The deployment guide explains how to run the cloud smoke test.
 
 ## Tests
 

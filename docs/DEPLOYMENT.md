@@ -1,20 +1,65 @@
 # Deployment guide
 
-The repository supports two deployments. GitHub Pages publishes the independent practice site. The live classroom service needs a Node process, WebSocket support and persistent storage.
+The full application runs on [Cloudflare Workers](https://science-play-lab.aqillz.workers.dev/). The [GitHub Pages site](https://aqillz.github.io/science-play-lab/) also hosts the practice site and links to the live service.
+
+The Cloudflare deployment uses static assets, a Worker and a SQLite-backed Durable Object. These features are available on the Workers Free plan within Cloudflare’s usage limits. No paid plan or OpenAI API is required.
+
+## Cloudflare
+
+The configuration lives in wrangler.jsonc. Use Node.js 24 and an authenticated Cloudflare account on the Free plan.
+
+~~~sh
+npm ci
+npx wrangler login
+npm run build:cloud
+npx wrangler deploy
+~~~
+
+Set a long, random teacher access key on the Worker. This key is required to create a teacher workspace and host games.
+
+~~~sh
+npx wrangler secret put CREATOR_ACCESS_KEY
+~~~
+
+Enter the key at the prompt. Keep a private copy in a password manager. Never commit the key or put it in a URL. Teachers enter it when creating their own workspace, then keep their workspace key private.
+
+The current deployment’s teacher key is saved locally in the ignored .cloudflare-teacher-key file. Restrict access to that file. If it is lost, set a new Worker secret and share the replacement privately with teachers. Existing creator workspaces still use their own keys.
+
+The Worker uses the free workers.dev address. Cloudflare stores room state and results in the Durable Object’s SQLite storage. Games expire after 30 days. Quizzes and homework remain until an operator removes them. Review Cloudflare’s usage limits and your school’s retention requirements before wider use.
+
+### Optional generation
+
+The question generator is disabled by default. It requires an OpenAI API key, which may incur charges. Only enable it if you intend to use a separately billed API.
+
+~~~sh
+npx wrangler secret put OPENAI_API_KEY
+~~~
+
+An optional OPENAI_MODEL variable selects the model. The default is gpt-4o-mini. PDF text is extracted in the browser on the Cloudflare deployment. The file is not uploaded to the Worker.
+
+### Verify a release
+
+Open /healthz, /play/ and /api/config on the Worker’s HTTPS address. Create a teacher workspace, host a game and join from a second browser. Check a report and publish a homework link.
+
+For a local Cloudflare test, use
+
+~~~sh
+npm run dev:cloud
+~~~
+
+The local emulator does not use a production account. Set CREATOR_ACCESS_KEY in an ignored .dev.vars file to enable teacher registration. The cloud smoke script accepts CLOUD_SMOKE_URL and CLOUD_SMOKE_KEY through the environment and creates test records.
+
+Cloudflare’s [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) and [Durable Objects limits](https://developers.cloudflare.com/durable-objects/platform/limits/) describe the current free allowances. Requests can fail when a free limit is reached.
 
 ## GitHub Pages
 
-The [Pages workflow](../.github/workflows/pages.yml) runs tests and builds dist/ on pushes to main. It publishes the static artifact to the github-pages environment.
+The [Pages workflow](../.github/workflows/pages.yml) tests and publishes the static practice site on pushes to main. The public live link comes from live-url.txt. Set the repository Actions variable SCIENCE_LIVE_URL to override it at build time.
 
 For a new repository, select **GitHub Actions** under **Settings → Pages → Build and deployment**. Check the [workflow runs](https://github.com/Aqillz/science-play-lab/actions/workflows/pages.yml) after a push.
 
-The practice site is available at [aqillz.github.io/science-play-lab](https://aqillz.github.io/science-play-lab/). Its hash routes work under the repository path.
+## Local Node and Docker
 
-After deploying the live service, add a repository Actions variable named SCIENCE_LIVE_URL with the full HTTPS URL of its /play/ page. The next Pages build adds the **Live quizzes** link. Leave the variable unset until the service is reachable.
-
-## Run the server
-
-Use Node.js 24 and a persistent writable directory.
+The Node server remains available for local development or an independently managed server.
 
 ~~~sh
 npm ci
@@ -22,48 +67,13 @@ npm test
 npm start
 ~~~
 
-The server listens on PORT, or 3000 by default. HOST defaults to 0.0.0.0. Put it behind an HTTPS reverse proxy that forwards WebSocket upgrades. The health endpoint is /healthz.
+Open http://localhost:3000/. The default database is data/lab.sqlite. Set DATA_PATH to use another persistent file. Set CREATOR_ACCESS_KEY before exposing a Node server publicly.
 
-| Variable | Purpose |
-| --- | --- |
-| PORT | HTTP port supplied by the host |
-| HOST | Bind address, default 0.0.0.0 |
-| DATA_PATH | SQLite file path, default data/lab.sqlite |
-| PUBLIC_ORIGIN | Optional public origin, such as https://live.example.org, for origin checks |
-| CREATOR_ACCESS_KEY | Shared access key required to create a workspace |
-| OPENAI_API_KEY | Optional server-side key for draft generation |
-| OPENAI_MODEL | Optional model name, default gpt-4o-mini |
-
-Set CREATOR_ACCESS_KEY for any public deployment. Without it, anyone can register a creator workspace. AI generation is available only when both the creator access key and OpenAI API key are set. Keep secrets in the host’s environment settings.
-
-## Render
-
-The included render.yaml defines a Docker web service and a persistent disk mounted at /var/data. The service uses the disk for SQLite and generates a creator access key. Render may charge for the selected service plan and disk. Review the costs before creating the service.
-
-1. In Render, create a Blueprint from this repository and review the proposed resources.
-2. Deploy the Blueprint. Check the service logs and open its HTTPS address.
-3. Find the generated CREATOR_ACCESS_KEY in the service environment and share it privately with teachers.
-4. To enable generation, add OPENAI_API_KEY and optionally OPENAI_MODEL in the service environment.
-5. Open /healthz, then /play/. Host a game and join from a second device.
-6. Set the GitHub Actions variable SCIENCE_LIVE_URL to the public /play/ URL and rerun the Pages workflow if you want a link from the static site.
-
-The [Render Blueprint reference](https://render.com/docs/blueprint-spec) explains the service fields. [Persistent disk guidance](https://render.com/docs/disks) covers mounting, backups and plan limitations.
-
-## Docker
-
-The Dockerfile builds a Node 24 image. Use a named volume to keep the database across container replacements.
+The Dockerfile builds the Node service. Use a persistent named volume for its SQLite database.
 
 ~~~sh
 docker build -t science-play-lab .
 docker run --rm -p 3000:3000 -v science-play-data:/var/data -e CREATOR_ACCESS_KEY=replace-with-a-long-random-secret science-play-lab
 ~~~
 
-Open http://localhost:3000/. For public use, configure HTTPS and WebSocket forwarding at the proxy. The container runs as the node user. A bind-mounted directory must be writable by that user.
-
-## Operations
-
-Run one instance with one persistent volume. SQLite uses write-ahead logging and live room coordination is local to the process. A second replica would have its own room state. For larger deployments, migrate persistence and live coordination to shared services before scaling.
-
-Back up the database with a SQLite-aware backup tool or stop the service before copying the database and its associated files. Test restoring backups. The database contains student nicknames, answers and results, so restrict access and define a retention schedule.
-
-If a room fails to connect, check that the proxy forwards /live WebSocket upgrades and that PUBLIC_ORIGIN matches the public HTTPS origin. If data disappears after a restart, check DATA_PATH and the persistent volume mount.
+Run one Node instance per database. A public Node deployment also needs HTTPS and WebSocket forwarding. Back up SQLite using a SQLite-aware backup tool or stop the service before copying its database files.

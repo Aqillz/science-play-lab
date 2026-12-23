@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const output = resolve('dist');
@@ -8,8 +8,9 @@ for (const name of ['index.html', 'styles.css', 'content', 'src']) {
 }
 
 // A separate server can be linked from the static practice site.
-if (process.env.SCIENCE_LIVE_URL) {
-  const url = new URL(process.env.SCIENCE_LIVE_URL);
+const liveUrl = process.env.SCIENCE_LIVE_URL || (existsSync('live-url.txt') ? readFileSync('live-url.txt','utf8').trim() : '');
+if (liveUrl) {
+  const url = new URL(liveUrl);
   if (url.protocol !== 'https:' || url.username || url.password)
     throw new Error('SCIENCE_LIVE_URL must be an HTTPS URL without credentials.');
   const href = url.href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');

@@ -20,6 +20,11 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm test
+      - run: npm run build:cloud
+      - run: npx wrangler deploy --dry-run --outdir .wrangler/dry-run
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_HIDE_BANNER: 'true'
       - run: npm run build
         env:
           SCIENCE_LIVE_URL: ${{ vars.SCIENCE_LIVE_URL }}

@@ -1,31 +1,42 @@
 # Science Play Lab
 
-An independent, English-language primary Science practice site for Years 2, 4 and 6. It includes 33 units, 221 original questions, three interactive games and an untimed Year 6 Revision Challenge. Bahasa Melayu unit titles help teachers and parents find familiar topics.
+Science Play Lab is a browser-based practice resource for primary Science students in Years 2, 4 and 6. It uses English for questions and explanations, with Bahasa Melayu unit titles to help teachers and parents find familiar topics.
 
-Danial Aqil developed the project around his Science tutoring approach. Students mark questions they are unsure about, discuss the ideas using examples and try again.
+The project grew out of Danial Aqil’s Science tutoring. Students were encouraged to mark questions they were unsure about, discuss the ideas with an example and try again. The same routine is at the centre of the site.
 
-## Use the site
+**[Open Science Play Lab](https://aqillz.github.io/science-play-lab/)** · [Deployment workflow](https://github.com/Aqillz/science-play-lab/actions/workflows/pages.yml)
 
-Choose a year and a unit, then start the practice quiz. Use **I’m not sure** to flag a question at any time. Hints are optional. On submission, review the original answers, reveal explanations and retry flagged, incorrect or unanswered questions. The original score stays separate from retries.
+## What’s included
 
-- **Circuit Builder**, Year 2 Unit 7, explores complete circuits and conducting materials.
-- **Shadow Lab**, Year 4 Unit 5, compares shadows while the torch and screen stay fixed.
-- **Speed Track**, Year 6 Unit 7, compares journeys and calculates speed, distance and time.
-- **Year 6 Revision Challenge** mixes questions from several units and reveals worked explanations after submission.
+| Year | Units | Practice questions | Featured game |
+| --- | ---: | ---: | --- |
+| Year 2 | 10 | 58 | Circuit Builder |
+| Year 4 | 10 | 71 | Shadow Lab |
+| Year 6 | 13 | 92 | Speed Track |
+| **Total** | **33** | **221** | **3 games** |
 
-Completed scores are saved in the browser's local storage when available. The footer provides a confirmed reset. The site collects no names, accounts or contact details.
+The Year 6 Revision Challenge draws 14 questions from the Year 6 bank. Each question includes a hint and an explanation. The challenge is untimed and shows worked explanations after submission.
+
+## Using the site
+
+1. Choose a year, then a unit. The unit page introduces the learning goal and subtopics.
+2. Start the practice quiz. Use **I’m not sure** whenever a question needs another look. You can show a hint before checking an answer.
+3. Finish the quiz to see the first-attempt result and a review list. A correct answer that was flagged still appears in the list.
+4. Open the hint or explanation for a review question, then retry it. Retry feedback leaves the original result unchanged.
+
+Completed results are saved in the browser’s local storage when it is available. In-progress answers and game sessions last only until the page is reloaded. The footer includes a confirmed reset for saved progress and current sessions. The site has no accounts or forms for names or contact details.
 
 ## Run locally
 
-Python 3 and a modern browser are sufficient to serve the source. From the project directory,
+For a quick preview, use Python 3 and a modern browser. From the project directory, run
 
 ```sh
 python -m http.server 8000
 ```
 
-Open http://localhost:8000/ . ES modules require HTTP, so opening `index.html` directly will not work.
+Open http://localhost:8000/ . The app uses JavaScript modules, so serve it over HTTP.
 
-For tests and the production build, use Node.js 22 or later. No package installation is required.
+To run the tests and build the same files that GitHub Pages publishes, use Node.js 22 or later. The project has no package dependencies.
 
 ```sh
 npm test
@@ -34,28 +45,19 @@ npm run check:build
 python -m http.server 8000 --directory dist
 ```
 
-## Project structure
+The last command serves the production build at http://localhost:8000/ .
 
-| Path | Purpose |
+## Project guide
+
+| Guide | What you’ll find |
 | --- | --- |
-| `index.html`, `styles.css` | Static entry point and responsive styles |
-| `src/app.js` | Navigation, rendering and interaction handling |
-| `src/quiz.js` | First-attempt scoring, flags, retries and numeric answers |
-| `src/games.js` | Circuit, shadow and speed models |
-| `src/progress.js` | Safe local progress storage |
-| `content/` | Unit data, question schema and revision selection |
-| `tests/` | Automated data and behaviour tests |
-| `scripts/` | Static build, asset checks and coverage generation |
-| `CURRICULUM.md` | Topic-to-question mapping and verification notes |
+| [Student and teacher guide](docs/USING-THE-SITE.md) | How to use quizzes, games and the review step in a lesson |
+| [Curriculum coverage](CURRICULUM.md) | Unit order, subtopics, question IDs and verification notes |
+| [Content guide](docs/CONTENT.md) | How to edit questions and keep their IDs stable |
+| [Development guide](docs/DEVELOPMENT.md) | How the app is organised and how to test changes |
+| [Deployment guide](docs/DEPLOYMENT.md) | How GitHub Pages is built, published and checked |
+| [Contributing](CONTRIBUTING.md) | A checklist for proposing and reviewing changes |
 
-## Deployment
+## Curriculum scope
 
-GitHub Actions builds and publishes the site to GitHub Pages. See [Deployment](docs/DEPLOYMENT.md) for setup, verification and troubleshooting.
-
-## Maintain the content
-
-See the [Content guide](docs/CONTENT.md) for the question format, stable IDs and coverage report workflow.
-
-## Scope
-
-The unit map follows the supplied KSSR (Semakan 2017) outline. The curriculum notes record the sources checked and the limits of verification. Science Play Lab is an independent practice resource with no MOE endorsement or claim of exact assessment alignment.
+The unit map follows the supplied KSSR (Semakan 2017) outline. The questions and activities were written for this project. Science Play Lab is an independent practice resource and has no MOE endorsement or claim of exact assessment alignment. The [coverage notes](CURRICULUM.md#verification-notes) explain what has been checked and what still needs confirmation.

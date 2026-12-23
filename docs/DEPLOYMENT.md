@@ -1,16 +1,28 @@
-# Deployment
+# Deployment guide
 
-Science Play Lab is a static site. GitHub Pages serves the generated HTML, CSS and JavaScript from `dist/`. Relative asset URLs and hash-based navigation support the repository path.
+GitHub Pages hosts Science Play Lab at **[aqillz.github.io/science-play-lab](https://aqillz.github.io/science-play-lab/)**. The site is built from the repository and served as static files. It needs no server process, API key or environment variables.
 
-## GitHub Pages
+## How publishing works
 
-The workflow in `.github/workflows/pages.yml` runs on pushes to `main` and on manual dispatch. It tests the project, builds the static files, checks module imports, uploads the Pages artifact and deploys it to the `github-pages` environment.
+The [Deploy Science Play Lab workflow](../.github/workflows/pages.yml) runs when a commit reaches `main`. It uses Node.js 22 to run the tests, build `dist/` and verify the local module imports. It then uploads the Pages artifact and deploys it to the `github-pages` environment.
 
-In a new repository, open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. Run **Deploy Science Play Lab** from the Actions tab if a push has already occurred. The workflow declares the Pages and ID token permissions it needs.
+The workflow can also be started manually from the Actions tab. A newer deployment cancels an older in-progress run.
 
-The expected URL is https://aqillz.github.io/science-play-lab/ . The deployment job reports the actual URL. Check the Actions run and open the site after it succeeds.
+## Repository settings
 
-## Local production preview
+For a fresh repository, open **Settings → Pages → Build and deployment** and select **GitHub Actions** as the source. The workflow has `contents: read`, `pages: write` and `id-token: write` permissions.
+
+The app uses relative asset paths and hash-based routes. A link such as `#/unit/y2-u07` works under the repository’s Pages path without a server rewrite.
+
+## Verify a release
+
+1. Open the [workflow runs](https://github.com/Aqillz/science-play-lab/actions/workflows/pages.yml) and wait for the build and deploy jobs to succeed.
+2. Open the live site. Choose a year and start a quiz.
+3. Flag a question, submit the quiz and check the review. Open a featured game and test a prediction.
+
+## Preview the production files locally
+
+From the project directory, run
 
 ```sh
 npm test
@@ -19,13 +31,13 @@ npm run check:build
 python -m http.server 8000 --directory dist
 ```
 
-Open http://localhost:8000/ . To check subpath hosting, serve the parent directory and open the project directory followed by `/dist/`. No server-side runtime is required.
+Open http://localhost:8000/ . To test a repository-style subpath, serve the parent directory and open the project’s `dist/` directory through that server.
 
 ## Troubleshooting
 
-- **Pages deployment cannot find the site** — confirm that the Pages source is GitHub Actions and rerun the workflow.
-- **A module returns 404** — run `npm run check:build`, check filename case and use relative imports.
-- **A deployment is waiting** — check the `github-pages` environment for required reviewers or branch restrictions.
-- **Old content appears** — verify the latest successful Actions run and refresh the browser.
+- **The workflow cannot find a Pages site.** Check that the Pages source is set to GitHub Actions, then rerun the workflow.
+- **A JavaScript module returns 404.** Run `npm run check:build`, check the filename’s case and make sure imports use relative paths.
+- **The deployment is waiting.** Check the `github-pages` environment for required reviewers or branch rules.
+- **The live page looks unchanged.** Check the latest workflow run and its commit, then reload the page.
 
-Official reference: [GitHub Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+The [GitHub Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) explains the publishing actions and permissions.

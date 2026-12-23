@@ -1,21 +1,39 @@
 # Content guide
 
-The year files in `content/` contain unit order, English and Bahasa Melayu titles, learning goals, subtopics and original questions. `content/schema.js` turns each row into a question with a stable ID and deterministic answer ordering.
+The question bank lives in `content/year-2.js`, `content/year-4.js` and `content/year-6.js`. Each file exports units in curriculum order. A unit contains its number, English title, Bahasa Melayu title, learning goal, subtopics and question rows.
 
 ## Edit a question
 
-A row contains six fields separated by `^`.
+A row has six fields separated by `^`. This example uses a multiple-choice question.
 
 ```js
 '1^How could you group the objects?^By shape~By sound~By time^0^Look at their outlines.^Shape describes the outline of an object.'
 ```
 
-The fields are zero-based subtopic indices, prompt, choices separated by `~`, zero-based correct choice index, concept hint and explanation. Separate multiple topic indices with commas when the question genuinely assesses each topic.
+| Field | Meaning |
+| --- | --- |
+| `1` | Zero-based index of the subtopic in the unit’s subtopic list |
+| Question text | A short, age-appropriate prompt |
+| `By shape~By sound~By time` | Choices separated by `~` |
+| `0` | Zero-based index of the correct choice in the source row |
+| Hint | A clue that helps the learner reason through the question |
+| Explanation | Why the answer is correct |
 
-For a numeric answer, replace the choices with an equals sign and number, such as `=4`. The fourth field remains `0`. Add the question's unit to `questionUnit` in `src/quiz.js` so equivalent numeric formats can be checked.
+Use commas between subtopic indices when a question assesses more than one topic. Check the actual wording before adding a tag. The schema shuffles choice order deterministically and updates the answer index.
 
-Keep existing rows in place when editing. IDs are derived from year, unit and row position. Append new rows to preserve existing IDs. Update `content/revision.js` if a new question belongs in the Year 6 challenge.
+For a numeric question, use `=4` in the choices field and `0` in the fourth field. Add the question ID and expected unit to `questionUnit` in `src/quiz.js`. This lets the answer parser accept equivalent forms such as `4`, `4.0` and `4 m/s` for a speed question.
 
-## Validate
+## Keep IDs stable
 
-Run `npm test` and `npm run coverage`. The latter regenerates `CURRICULUM.md` from the actual question tags. Review the mapping after changing a question. Tags are editorial claims and require a human review of the question itself.
+The schema derives IDs from the year, unit number and row position. For example, `y6-u07-q02` means Year 6, Unit 7, Question 2. Edit existing rows in place and append new questions where possible. Reordering rows changes IDs and can affect the revision selection or numeric unit mapping.
+
+The Year 6 challenge is selected in `content/revision.js`. Its entries refer to unit and question numbers, so check those references after changing the bank.
+
+## Review before publishing
+
+1. Read the prompt, every choice, the hint and the explanation together. Check that there is one clear answer.
+2. Check the science, units and age level. Use Malaysian or British spelling and keep practical activities safe.
+3. Run `npm test` to check IDs, answer keys, required fields and the practice models.
+4. Run `npm run coverage` to regenerate [CURRICULUM.md](../CURRICULUM.md). Review the topic tags in the resulting diff.
+
+The coverage report lists the questions tagged for each topic. A tag shows where a topic is addressed and does not establish complete mastery of that topic.
